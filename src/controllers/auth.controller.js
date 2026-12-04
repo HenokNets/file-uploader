@@ -1,4 +1,4 @@
-import { prisma } from "../db/prisma";
+import { prisma } from "../db/prisma.js";
 import bcrypt from "bcryptjs";
 import passport from "passport";
 
@@ -56,7 +56,7 @@ export function login(req, res, next) {
         successRedirect: '/home',
         failureRedirect: '/login',
         failureMessage: true
-    })(req, res, next)
+    })(req, res, next) //executing the middleware
 }
 
 export function logOut(req, res, next) {
