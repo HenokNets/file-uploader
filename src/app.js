@@ -1,5 +1,5 @@
 import express from "express";
-import passport from "passport";
+import passport from "./config/passport.js";
 import sessionConfig from "./config/session.js";
 
 
