@@ -1,5 +1,4 @@
 import { Strategy as LocalStrategy } from "passport";
-import { Passport } from "passport";
 import bcrypt from "bcryptjs";
 import prisma from '../db/prisma.js'
 
