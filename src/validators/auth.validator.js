@@ -1,5 +1,5 @@
 import { body } from "express-validator";
-import { prisma } from "../db/prisma.js";
+import prisma from "../db/prisma.js";
 
 export const registerRules = [
   body("name")

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<%- include('partials/head', { title: 'My folders — File Uploader' }) %>
+<style>
+  .app-header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 44px;border-bottom:1px solid var(--line);background:rgba(250,250,247,.92);position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700}.brand-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:var(--green);color:white}.brand-mark svg{width:22px;height:22px}
+  .logout-button{display:flex;align-items:center;gap:8px;height:40px;padding:0 13px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--muted);cursor:pointer}.logout-button svg{width:18px;height:18px}.logout-button:hover{border-color:#bdc8bf;color:var(--ink)}
+  .workspace{max-width:1180px;margin:0 auto;padding:54px 32px 40px}.workspace-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:26px}.eyebrow{margin:0 0 7px;color:var(--green);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.workspace-heading h1{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:44px;line-height:1;letter-spacing:-1.5px}.heading-count{color:var(--muted);font-size:14px}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}.create-form{display:flex;width:min(100%,520px);gap:8px}.create-form input{height:46px;flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:white;padding:0 14px;outline:none}.create-form input:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(32,92,58,.09)}.create-button{height:46px;padding:0 17px;border:0;border-radius:10px;background:var(--green);color:white;font-weight:800;cursor:pointer}.create-button:hover{background:var(--green-dark)}
+  .alert{display:flex;align-items:center;gap:9px;margin:0 0 14px;padding:12px 14px;border:1px solid #fecdca;border-radius:10px;background:var(--red-bg);color:var(--red);font-size:14px}.alert svg{width:19px;height:19px;flex:none}
+  .folder-list{border:1px solid var(--line);border-radius:14px;background:white;overflow:hidden;box-shadow:0 8px 30px rgba(23,33,27,.035)}.list-header,.folder-row{display:grid;grid-template-columns:minmax(260px,1.7fr) .55fr .75fr .8fr 180px;align-items:center}.list-header{height:44px;padding:0 18px;border-bottom:1px solid var(--line);background:#f7f8f4;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.folder-row{min-height:82px;padding:10px 18px;border-bottom:1px solid #edf0eb}.folder-row:last-child{border-bottom:0}.folder-row:hover{background:#fcfcf9}.folder-main{display:flex;align-items:center;gap:12px;min-width:0}.folder-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:11px;background:#edf4ed;color:var(--green)}.folder-icon svg{width:24px;height:24px}.folder-name-wrap{display:flex;min-width:0;flex-direction:column;gap:3px}.folder-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:800}.file-count{color:var(--muted);font-size:12px}.folder-meta{display:flex;flex-direction:column;gap:3px;color:#536057;font-size:13px}.meta-label{display:none}.folder-meta small{display:block;margin-top:2px;color:var(--muted);font-size:11px}.folder-actions{display:flex;justify-content:flex-end;gap:6px}.icon-button{height:38px;display:flex;align-items:center;gap:6px;padding:0 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:#59665e;cursor:pointer}.icon-button svg{width:17px;height:17px}.icon-button:hover{border-color:var(--line);background:white;color:var(--ink)}.delete-button:hover{border-color:#f9d0cd;background:var(--red-bg);color:var(--red)}
+  .empty-state{padding:74px 24px;text-align:center}.empty-icon{width:58px;height:58px;display:grid;place-items:center;margin:0 auto 16px;border-radius:16px;background:#edf4ed;color:var(--green)}.empty-icon svg{width:30px;height:30px}.empty-state h2{margin:0 0 7px;font-family:Georgia,'Times New Roman',serif;font-size:24px}.empty-state p{margin:0;color:var(--muted)}
+  dialog{width:min(440px,calc(100vw - 32px));border:0;border-radius:16px;padding:0;background:white;box-shadow:var(--shadow)}dialog::backdrop{background:rgba(15,28,20,.42);backdrop-filter:blur(3px)}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--line)}.modal-head h2{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:24px}.modal-close{width:36px;height:36px;border:0;border-radius:8px;background:#f2f4ef;color:var(--muted);cursor:pointer}.modal-close:hover{color:var(--ink)}.modal-body{padding:20px 22px}.modal-body label{display:block;margin-bottom:8px;font-size:13px;font-weight:800}.modal-body input{width:100%;height:48px;padding:0 13px;border:1px solid var(--line);border-radius:9px;outline:none}.modal-body input:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(32,92,58,.09)}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.modal-actions button{height:42px;padding:0 14px;border-radius:9px;cursor:pointer}.cancel-button{border:1px solid var(--line);background:white}.save-button{border:0;background:var(--green);color:white;font-weight:800}.save-button:hover{background:var(--green-dark)}
+  .app-footer{max-width:1180px;margin:0 auto;padding:20px 32px 34px;display:flex;justify-content:space-between;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+  @media(max-width:900px){.workspace{padding:40px 20px 30px}.list-header{display:none}.folder-list{overflow:visible;border:0;background:transparent;box-shadow:none}.folder-row{grid-template-columns:1fr auto;margin:0 0 10px;border:1px solid var(--line)!important;border-radius:12px;background:white;padding:12px}.folder-main{grid-column:1}.folder-actions{grid-column:2;grid-row:1}.folder-meta{grid-row:2;margin-top:12px;padding:10px 10px 0;border-top:1px solid #edf0eb}.folder-meta:nth-of-type(3){grid-column:1}.folder-meta:nth-of-type(4){grid-column:2}.folder-meta:nth-of-type(5){grid-column:3}.meta-label{display:block;color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase}.folder-row{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:620px){.app-header{height:64px;padding:0 16px}.brand{font-size:17px}.logout-button span{display:none}.workspace{padding:34px 16px 24px}.workspace-heading h1{font-size:38px}.toolbar{align-items:stretch}.create-form{width:100%}.create-button{padding:0 13px}.folder-row{grid-template-columns:1fr 1fr}.folder-actions{grid-column:2}.folder-actions .icon-button span{display:none}.folder-meta{grid-row:auto}.folder-meta:nth-of-type(3){grid-column:1}.folder-meta:nth-of-type(4){grid-column:2}.folder-meta:nth-of-type(5){grid-column:1 / -1}.folder-main{max-width:230px}.app-footer{padding:18px 16px}.heading-count{display:none}}
+</style>
+<body>
+  <%- include('partials/header') %>
+  <main class="workspace">
+    <div class="workspace-heading">
+      <div><p class="eyebrow">Personal workspace</p><h1>Folders</h1></div>
+      <div class="heading-count"><%= folders.length %> <%= folders.length === 1 ? 'folder' : 'folders' %></div>
+    </div>
+
+    <% if (error && !openModal) { %><%- include('partials/alert', { error }) %><% } %>
+
+    <div class="toolbar">
+      <form class="create-form" action="/folders" method="POST">
+        <input type="text" name="name" placeholder="New folder name" aria-label="New folder name" required>
+        <button class="create-button" type="submit">Create folder</button>
+      </form>
+    </div>
+
+    <section class="folder-list" aria-label="Folders">
+      <% if (folders.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h4l2 2H18.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-9Z" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 9h17" stroke="currentColor" stroke-width="1.5"/></svg></div>
+          <h2>No folders yet</h2>
+          <p>Create your first folder to start organizing files.</p>
+        </div>
+      <% } else { %>
+        <div class="list-header"><span>Name</span><span>Size</span><span>Created</span><span>Edited</span><span></span></div>
+        <% folders.forEach(folder => { %>
+          <%- include('partials/folder-row', { folder }) %>
+        <% }) %>
+      <% } %>
+    </section>
+  </main>
+
+  <dialog id="edit-modal" <%= openModal ? 'data-open' : '' %>>
+    <form id="edit-form" method="POST" action="<%= openModal ? `/folders/${openModal.id}` : '' %>">
+      <input type="hidden" name="_method" value="PUT">
+      <div class="modal-head"><h2>Edit folder</h2><button type="button" class="modal-close" id="edit-cancel" aria-label="Close">×</button></div>
+      <div class="modal-body">
+        <% if (error && openModal) { %><%- include('partials/alert', { error }) %><% } %>
+        <label for="edit-name">Folder name</label>
+        <input type="text" id="edit-name" name="name" required value="<%= openModal ? openModal.name : '' %>">
+        <div class="modal-actions"><button type="button" class="cancel-button" id="edit-cancel-secondary">Cancel</button><button type="submit" class="save-button">Save changes</button></div>
+      </div>
+    </form>
+  </dialog>
+
+  <%- include('partials/footer') %>
+  <script src="/js/home.js"></script>
+</body>
+</html>

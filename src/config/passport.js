@@ -1,10 +1,10 @@
-import localStrategy from "../strategies/local.strategy";
-import passport, { serializeUser } from "passport";
-import { prisma } from "../db/prisma.js";
+import localStrategy from "../strategies/local.strategy.js";
+import passport from "passport";
+import prisma from "../db/prisma.js";
 
 passport.use(localStrategy);
 passport.serializeUser((user, done) => {
-    return done(user.id);
+    return done(null, user.id);
 });
 passport.deserializeUser(async (id, done) => {
     try {

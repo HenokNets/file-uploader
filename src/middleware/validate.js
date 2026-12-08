@@ -14,7 +14,6 @@ export function validateRegister(req, res, next) {
 
 export function validateLogin(req, res, next) {
   const errors = validationResult(req);
-  const username = req.body.username;
 
   if (!errors.isEmpty()) {
     return res
@@ -22,7 +21,7 @@ export function validateLogin(req, res, next) {
       .render("login", {
         title: "Login",
         errors: errors.array(),
-        oldInput: { username },
+        oldInput: { email: req.body.email },
       });
   }
 

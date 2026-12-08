@@ -3,7 +3,7 @@ import 'dotenv/config';
 import { PrismaSessionStore } from "@quixo3/prisma-session-store";
 import prisma from '../db/prisma.js'
 
-export default sessionConfig = session({
+const sessionConfig = session({
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -19,3 +19,5 @@ export default sessionConfig = session({
         }
     )
 });
+
+export default sessionConfig;

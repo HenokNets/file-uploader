@@ -2,12 +2,25 @@ import express from "express";
 import passport from "./config/passport.js";
 import sessionConfig from "./config/session.js";
 import authRoutes from "./routes/auth.routes.js";
+import folderRoutes from "./routes/folder.routes.js";
+import methodOverride from "method-override";
+import path from "node:path";
 
 const app = express();
 
+app.use(express.urlencoded({ extended: true }));
+app.use(methodOverride("_method"));
+app.use(express.static(path.join(import.meta.dirname, "../public")));
+app.set("views", path.join(import.meta.dirname, "views"));
 app.set("view engine", "ejs");
 app.use(sessionConfig);
 app.use(passport.initialize());
 app.use(passport.session());
 app.use(authRoutes);
+app.use(folderRoutes);
+
+app.get("/", (req, res) => {
+  res.redirect(req.isAuthenticated() ? "/home" : "/login");
+});
+
 export default app;

@@ -1,8 +1,8 @@
-import { Strategy as LocalStrategy } from "passport";
+import { Strategy as LocalStrategy } from "passport-local";
 import bcrypt from "bcryptjs";
 import prisma from '../db/prisma.js'
 
-export default localStrategy = new LocalStrategy({usernameField: 'email'}, async (email, password, done) => {
+const localStrategy = new LocalStrategy({usernameField: 'email'}, async (email, password, done) => {
     try {
         const user = await prisma.user.findUnique({
             where: {email}
@@ -24,3 +24,5 @@ export default localStrategy = new LocalStrategy({usernameField: 'email'}, async
         return done(err);
     }
 });
+
+export default localStrategy;
