@@ -49,8 +49,7 @@
   </main>
 
   <dialog id="edit-modal" <%= openModal ? 'data-open' : '' %>>
-    <form id="edit-form" method="POST" action="<%= openModal ? `/folders/${openModal.id}` : '' %>">
-      <input type="hidden" name="_method" value="PUT">
+    <form id="edit-form" method="POST" action="<%= openModal ? `/folders/${openModal.id}/update` : '' %>">
       <div class="modal-head"><h2>Edit folder</h2><button type="button" class="modal-close" id="edit-cancel" aria-label="Close">×</button></div>
       <div class="modal-body">
         <% if (error && openModal) { %><%- include('partials/alert', { error }) %><% } %>

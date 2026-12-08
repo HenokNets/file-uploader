@@ -12,7 +12,8 @@ function requireAuth(req, res, next) {
 
 router.get("/home", requireAuth, listFolders);
 router.post("/folders", requireAuth, createFolder);
-router.post("/folders/:id", requireAuth, deleteFolder);
+router.post("/folders/:id/update", requireAuth, updateFolder);
+router.post("/folders/:id/delete", requireAuth, deleteFolder);
 router.put("/folders/:id", requireAuth, updateFolder);
 
 export default router;

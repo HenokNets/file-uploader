@@ -35,7 +35,7 @@
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 6.5 17.5 10.5M5 19l3.7-.7 10-10a2.1 2.1 0 0 0-3-3l-10 10L5 19Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>Edit</span>
     </button>
-    <form action="/folders/<%= folder.id %>" method="POST" onsubmit="return confirm('Delete <%= folder.name %>?')">
+    <form action="/folders/<%= folder.id %>/delete" method="POST" onsubmit="return confirm('Delete this folder?')">
       <button type="submit" class="icon-button delete-button" title="Delete folder" aria-label="Delete <%= folder.name %>">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>Delete</span>

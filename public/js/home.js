@@ -11,7 +11,7 @@ if (modal) {
 
   document.querySelectorAll('.edit-btn').forEach((button) => {
     button.addEventListener('click', () => {
-      form.action    = `/folders/${button.dataset.id}`;
+      form.action    = `/folders/${button.dataset.id}/update`;
       nameInput.value = button.dataset.name;
       modal.showModal();
       window.setTimeout(() => nameInput.select(), 50);
