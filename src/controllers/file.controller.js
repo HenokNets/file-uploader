@@ -137,7 +137,6 @@ export async function deleteFile(req, res, next) {
   try {
     const fileId = Number(req.params.id);
 
-    // 1. Find file in database
     const file = await prisma.file.findUnique({
       where: { id: fileId }
     });
@@ -148,26 +147,22 @@ export async function deleteFile(req, res, next) {
       });
     }
 
-    // 2. Find parent folder
     const folder = await prisma.folder.findUnique({
       where: { id: file.folderId }
     });
 
-    // 3. Check ownership
     if (!folder || folder.userId !== req.user.id) {
       return res.status(403).json({
         message: 'Unauthorized'
       });
     }
 
-    // 4. Delete from Supabase Storage
     const { data, error } = await supabase.storage
       .from('uploads')
       .remove([file.storageUrl]);
 
     if (error) throw error;
 
-    // 5. Delete database record
     await prisma.file.delete({
       where: { id: fileId }
     });
@@ -179,4 +174,36 @@ export async function deleteFile(req, res, next) {
   } catch (error) {
     next(error);
   }
+}
+
+export async function handleUploadError(error, req, res, next) {
+  if (error?.code === "LIMIT_FILE_SIZE") {
+    const folderId = Number(req.params.id);
+    const folder = await prisma.folder.findFirst({
+      where: { id: folderId, userId: Number(req.user.id) },
+    });
+
+    if (!folder) return res.redirect("/home");
+
+    return res.status(400).render("upload", {
+      folder,
+      error: "Each file must be 50 MB or smaller.",
+    });
+  }
+
+  if (error?.code === "LIMIT_FILE_COUNT") {
+    const folderId = Number(req.params.id);
+    const folder = await prisma.folder.findFirst({
+      where: { id: folderId, userId: Number(req.user.id) },
+    });
+
+    if (!folder) return res.redirect("/home");
+
+    return res.status(400).render("upload", {
+      folder,
+      error: "You can upload up to 10 files at once.",
+    });
+  }
+
+  return next(error);
 }

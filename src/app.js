@@ -22,6 +22,12 @@ app.use(authRoutes);
 app.use(folderRoutes);
 app.use(fileRoutes);
 
+app.use((error, req, res, next) => {
+  console.error(error);
+  if (res.headersSent) return next(error);
+  return res.status(error.status || 500).send("Something went wrong. Please try again.");
+});
+
 app.get("/", (req, res) => {
   res.redirect(req.isAuthenticated() ? "/home" : "/login");
 });
