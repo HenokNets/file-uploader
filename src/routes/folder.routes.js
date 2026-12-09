@@ -15,6 +15,5 @@ router.get("/folders/:id", requireAuth, openFolder);
 router.post("/folders", requireAuth, createFolder);
 router.post("/folders/:id/update", requireAuth, updateFolder);
 router.post("/folders/:id/delete", requireAuth, deleteFolder);
-router.put("/folders/:id", requireAuth, updateFolder);
 
 export default router;
