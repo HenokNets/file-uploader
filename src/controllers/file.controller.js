@@ -1,4 +1,5 @@
 import prisma from "../db/prisma.js";
+import supabase from "../config/supabase.js";
 
 export async function getUploadForm(req, res, next) {
   const folderId = Number(req.params.id);
@@ -42,17 +43,30 @@ export async function uploadFiles(req, res, next) {
     }
 
     await Promise.all(
-      files.map((file) =>
-        prisma.file.create({
-          data: {
-            name: file.originalname,
-            size: file.size,
-            folderId,
-            storageUrl: file.path,
-          },
+      files.map( async (file) => {
+        const filePath = `${req.user.id}/${folderId}/${Date.now()}-${file.originalname}`;
+        const { data, error } = await supabase.storage
+        .from("uploads")
+        .upload(filePath, file.buffer, {
+            contentType: file.mimetype,
+            upsert: false,
+        });
+
+        if (error) {
+            throw error;
+        }
+
+        await prisma.file.create({
+            data: {
+                name: file.originalname,
+                folderId,
+                size: file.size,
+                storageUrl: data.path
+            }
         })
+    }
       )
-    );
+  );
 
     return res.redirect("/home");
   } catch (error) {
