@@ -68,7 +68,7 @@ export async function uploadFiles(req, res, next) {
       )
   );
 
-    return res.redirect("/home");
+    return res.redirect(`/folders/${folderId}`);
   } catch (error) {
     return next(error);
   }

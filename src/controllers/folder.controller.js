@@ -120,3 +120,36 @@ export async function listFolders(req, res, next) {
     return next(err);
   }
 }
+
+export async function openFolder(req, res, next) {
+  const id = Number(req.params.id);
+
+  try {
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).render("folder", {
+        folder: null,
+        error: "Invalid folder ID",
+      });
+    }
+
+    const folder = await prisma.folder.findFirst({
+      where: { id, userId: Number(req.user.id) },
+      include: {
+        files: {
+          orderBy: { createdAt: "desc" },
+        },
+      },
+    });
+
+    if (!folder) {
+      return res.status(404).render("folder", {
+        folder: null,
+        error: "Folder not found",
+      });
+    }
+
+    return res.render("folder", { folder, error: null });
+  } catch (err) {
+    return next(err);
+  }
+}

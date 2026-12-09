@@ -18,7 +18,7 @@
   };
 %>
 <div class="folder-row">
-  <div class="folder-main">
+  <a class="folder-main folder-open" href="/folders/<%= folder.id %>" aria-label="Open <%= folder.name %>">
     <div class="folder-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h4l2 2H18.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-9Z" stroke="currentColor" stroke-width="1.55"/><path d="M3.5 9h17" stroke="currentColor" stroke-width="1.55"/></svg>
     </div>
@@ -26,7 +26,7 @@
       <span class="folder-name"><%= folder.name %></span>
       <span class="file-count"><%= fileCount %> <%= fileCount === 1 ? 'file' : 'files' %></span>
     </div>
-  </div>
+  </a>
   <div class="folder-meta"><span class="meta-label">Size</span><span><%= formatSize(bytes) %></span></div>
   <div class="folder-meta"><span class="meta-label">Created</span><span><%= formatDate(created) %></span></div>
   <div class="folder-meta"><span class="meta-label">Edited</span><span><%= formatDate(updated) %><small><%= formatTime(updated) %></small></span></div>

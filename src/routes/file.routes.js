@@ -25,6 +25,6 @@ router.post(
   uploadFiles,
 );
 
-router.get("/file/:id/download", requireAuth, downloadFile)
+router.get("/file/:id/download", requireAuth, downloadFile);
 
 export default router;

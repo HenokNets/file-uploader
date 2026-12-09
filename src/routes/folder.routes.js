@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createFolder, deleteFolder, listFolders, updateFolder } from "../controllers/folder.controller.js";
+import { createFolder, deleteFolder, listFolders, openFolder, updateFolder } from "../controllers/folder.controller.js";
 
 const router = Router();
 
@@ -11,6 +11,7 @@ function requireAuth(req, res, next) {
 }
 
 router.get("/home", requireAuth, listFolders);
+router.get("/folders/:id", requireAuth, openFolder);
 router.post("/folders", requireAuth, createFolder);
 router.post("/folders/:id/update", requireAuth, updateFolder);
 router.post("/folders/:id/delete", requireAuth, deleteFolder);
