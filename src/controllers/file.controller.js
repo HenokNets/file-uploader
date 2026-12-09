@@ -73,3 +73,61 @@ export async function uploadFiles(req, res, next) {
     return next(error);
   }
 }
+
+
+export async function downloadFile(req, res, next) {
+  try {
+    const fileId = Number(req.params.id);
+
+    if (!Number.isInteger(fileId) || fileId <= 0) {
+      return res.status(400).json({
+        message: 'Invalid file ID'
+      });
+    }
+
+    const file = await prisma.file.findUnique({
+      where: { id: fileId }
+    });
+
+    if (!file) {
+      return res.status(404).json({
+        message: 'File not found'
+      });
+    }
+
+    const folder = await prisma.folder.findUnique({
+      where: { id: file.folderId }
+    });
+
+    if (!folder) {
+      return res.status(404).json({
+        message: 'Folder not found'
+      });
+    }
+
+    if (folder.userId !== req.user.id) {
+      return res.status(403).json({
+        message: 'You are not authorized to download this file'
+      });
+    }
+
+    const { data, error } = await supabase.storage
+      .from('uploads')
+      .createSignedUrl(file.storageUrl, 60, {
+        download: file.name
+      });
+
+    if (error) {
+      console.error('Supabase download error:', error);
+
+      return res.status(500).json({
+        message: 'Failed to generate download link'
+      });
+    }
+
+    return res.redirect(data.signedUrl);
+
+  } catch (error) {
+    next(error);
+  }
+}
