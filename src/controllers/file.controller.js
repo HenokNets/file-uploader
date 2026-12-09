@@ -131,3 +131,52 @@ export async function downloadFile(req, res, next) {
     next(error);
   }
 }
+
+
+export async function deleteFile(req, res, next) {
+  try {
+    const fileId = Number(req.params.id);
+
+    // 1. Find file in database
+    const file = await prisma.file.findUnique({
+      where: { id: fileId }
+    });
+
+    if (!file) {
+      return res.status(404).json({
+        message: 'File not found'
+      });
+    }
+
+    // 2. Find parent folder
+    const folder = await prisma.folder.findUnique({
+      where: { id: file.folderId }
+    });
+
+    // 3. Check ownership
+    if (!folder || folder.userId !== req.user.id) {
+      return res.status(403).json({
+        message: 'Unauthorized'
+      });
+    }
+
+    // 4. Delete from Supabase Storage
+    const { data, error } = await supabase.storage
+      .from('uploads')
+      .remove([file.storageUrl]);
+
+    if (error) throw error;
+
+    // 5. Delete database record
+    await prisma.file.delete({
+      where: { id: fileId }
+    });
+
+    return res.status(200).json({
+      message: 'File deleted successfully'
+    });
+
+  } catch (error) {
+    next(error);
+  }
+}

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { downloadFile, getUploadForm, uploadFiles } from "../controllers/file.controller.js";
+import { deleteFile, downloadFile, getUploadForm, uploadFiles } from "../controllers/file.controller.js";
 import multer from "multer";
 
 const upload = multer({
@@ -26,5 +26,6 @@ router.post(
 );
 
 router.get("/file/:id/download", requireAuth, downloadFile);
+router.delete("/file/:id", requireAuth, deleteFile);
 
 export default router;
