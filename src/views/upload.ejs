@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<%- include('partials/head', { title: `Upload to ${folder.name} — File Uploader` }) %>
+<style>
+  .app-header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 44px;border-bottom:1px solid var(--line);background:rgba(250,250,247,.92);position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700}.brand-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:var(--green);color:white}.brand-mark svg{width:22px;height:22px}
+  .back-button{display:flex;align-items:center;gap:8px;height:40px;padding:0 13px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--muted);text-decoration:none}.back-button:hover{border-color:#bdc8bf;color:var(--ink)}.back-button svg{width:18px;height:18px}
+  .upload-page{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:48px 24px}.upload-card{width:min(100%,720px);border:1px solid var(--line);border-radius:18px;background:white;box-shadow:0 18px 50px rgba(23,33,27,.08);overflow:hidden}
+  .upload-heading{padding:28px 32px 22px;border-bottom:1px solid var(--line)}.eyebrow{margin:0 0 7px;color:var(--green);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.upload-heading h1{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:38px;letter-spacing:-1px}.upload-heading p{margin:8px 0 0;color:var(--muted)}
+  .upload-body{padding:32px}.drop-zone{position:relative;min-height:280px;display:grid;place-items:center;padding:36px;border:2px dashed #cbd6cd;border-radius:14px;background:#fafbf8;text-align:center;transition:.2s ease}.drop-zone.dragging{border-color:var(--green);background:#f1f6f1}.drop-zone input{position:absolute;width:1px;height:1px;opacity:0}.drop-content{display:flex;flex-direction:column;align-items:center}.upload-icon{width:68px;height:68px;display:grid;place-items:center;margin-bottom:18px;border-radius:18px;background:#edf4ed;color:var(--green)}.upload-icon svg{width:34px;height:34px}.drop-content h2{margin:0 0 8px;font-family:Georgia,'Times New Roman',serif;font-size:24px}.drop-content p{margin:0 0 18px;color:var(--muted)}.choose-button{height:44px;display:inline-flex;align-items:center;padding:0 16px;border:0;border-radius:9px;background:var(--green);color:white;font-weight:800;cursor:pointer}.choose-button:hover{background:var(--green-dark)}
+  .file-list{display:none;margin:20px 0 0;width:100%;text-align:left}.file-list.visible{display:block}.file-list strong{display:block;margin-bottom:8px;font-size:13px}.file-item{display:flex;justify-content:space-between;gap:16px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;margin-top:6px;background:white;font-size:13px}.file-item span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-item span:last-child{flex:none;color:var(--muted)}
+  .alert{display:flex;align-items:center;gap:9px;margin-bottom:18px;padding:12px 14px;border:1px solid #fecdca;border-radius:10px;background:var(--red-bg);color:var(--red);font-size:14px}.alert svg{width:19px;height:19px;flex:none}
+  .upload-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}.upload-actions a,.upload-actions button{height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;border-radius:9px;text-decoration:none;cursor:pointer}.cancel-button{border:1px solid var(--line);background:white;color:var(--ink)}.submit-button{border:0;background:var(--green);color:white;font-weight:800}.submit-button:hover{background:var(--green-dark)}
+  .app-footer{max-width:720px;margin:0 auto;padding:16px 24px 30px;display:flex;justify-content:space-between;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+  @media(max-width:620px){.app-header{height:64px;padding:0 16px}.brand{font-size:17px}.back-button span{display:none}.upload-page{align-items:start;padding:24px 16px}.upload-heading{padding:22px}.upload-heading h1{font-size:32px}.upload-body{padding:20px}.drop-zone{min-height:250px;padding:24px}.app-footer{padding:16px}.app-footer span:last-child{display:none}}
+</style>
+<body>
+  <%- include('partials/header') %>
+  <main class="upload-page">
+    <section class="upload-card">
+      <div class="upload-heading">
+        <p class="eyebrow">Folder upload</p>
+        <h1><%= folder.name %></h1>
+        <p>Add files to this folder. You can select up to 10 files at once.</p>
+      </div>
+
+      <div class="upload-body">
+        <% if (typeof error !== 'undefined' && error) { %><%- include('partials/alert', { error }) %><% } %>
+
+        <form action="/folders/<%= folder.id %>/files" method="POST" enctype="multipart/form-data">
+          <label class="drop-zone" id="drop-zone" for="files">
+            <input id="files" type="file" name="files" multiple required>
+            <div class="drop-content">
+              <div class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4M7 9l5-5 5 5M5 20h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <h2>Choose files to upload</h2>
+              <p>Drag and drop or browse from your device</p>
+              <span class="choose-button">Browse files</span>
+              <div class="file-list" id="file-list"></div>
+            </div>
+          </label>
+
+          <div class="upload-actions">
+            <a class="cancel-button" href="/home">Cancel</a>
+            <button class="submit-button" type="submit">Upload files</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <%- include('partials/footer') %>
+  <script>
+    const input=document.getElementById('files'),zone=document.getElementById('drop-zone'),list=document.getElementById('file-list');
+    const formatSize=(bytes)=>{if(!bytes)return '0 B';const units=['B','KB','MB','GB','TB'];const i=Math.min(Math.floor(Math.log(bytes)/Math.log(1024)),units.length-1);return `${(bytes/Math.pow(1024,i)).toFixed(i?'1':'0')} ${units[i]}`};
+    const showFiles=()=>{const files=[...input.files];list.innerHTML='';if(!files.length){list.classList.remove('visible');return}list.classList.add('visible');const heading=document.createElement('strong');heading.textContent='Selected files';list.appendChild(heading);files.forEach(file=>{const item=document.createElement('div');item.className='file-item';const name=document.createElement('span');name.textContent=file.name;const size=document.createElement('span');size.textContent=formatSize(file.size);item.append(name,size);list.appendChild(item)})};
+    input.addEventListener('change',showFiles);
+    ['dragenter','dragover'].forEach(type=>zone.addEventListener(type,event=>{event.preventDefault();zone.classList.add('dragging')}));
+    ['dragleave','drop'].forEach(type=>zone.addEventListener(type,event=>{event.preventDefault();zone.classList.remove('dragging')}));
+    zone.addEventListener('drop',event=>{if(event.dataTransfer?.files.length){input.files=event.dataTransfer.files;showFiles()}});
+  </script>
+</body>
+</html>
