@@ -5,7 +5,10 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "tsx src/server.js"
+    "dev": "tsx src/server.js",
+    "start": "node src/server.js",
+    "build": "prisma generate",
+    "migrate:deploy": "prisma migrate deploy"
   },
   "repository": {
     "type": "git",

@@ -9,6 +9,10 @@ import path from "node:path";
 
 const app = express();
 
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
 app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
 app.use(express.static(path.join(import.meta.dirname, "../public")));
@@ -21,6 +25,8 @@ app.use(passport.session());
 app.use(authRoutes);
 app.use(folderRoutes);
 app.use(fileRoutes);
+
+app.get("/health", (req, res) => res.status(200).send("ok"));
 
 app.use((error, req, res, next) => {
   console.error(error);
